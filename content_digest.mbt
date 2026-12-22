@@ -25,7 +25,7 @@ fn content_digest(input : Bytes) -> Bytes {
     0x1f83d9abU, 0x5be0cd19U,
   ]
   let buf = @buffer.Buffer::Buffer()
-  buf.write_bytes(input[:])
+  buf.write_bytesview(input[:])
   buf.write_byte(128)
   while buf.length() % 64 != 56 {
     buf.write_byte(0)

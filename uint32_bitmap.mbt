@@ -349,38 +349,3 @@ pub fn UInt32Bitmap::serialize_portable_compact(self : UInt32Bitmap) -> Bytes {
   }
   buf.to_bytes()
 }
-
-///|
-/// Read portable data with a bounded per-container conversion buffer.
-pub fn decode_portable_uint32(bytes : Bytes) -> Result[UInt32Bitmap, String] {
-  let bitmap = match @portable.RoaringBitmap::deserialize(bytes) {
-    Ok(value) => value
-    Err(error) => return Err(error.to_string())
-  }
-  let grouped : Array[Array[RoaringBlock]] = [[], [], [], []]
-  let mut key = -1
-  let mut lows : Array[Int32] = []
-  for value in bitmap.iter() {
-    let next_key = (value >> 16).reinterpret_as_int()
-    if key != next_key && key >= 0 {
-      grouped[key / 16384].push({
-        key: key % 16384,
-        container: Container::from_lows(lows),
-      })
-      lows = []
-    }
-    key = next_key
-    lows.push((value & 65535U).reinterpret_as_int())
-  }
-  if key >= 0 {
-    grouped[key / 16384].push({
-      key: key % 16384,
-      container: Container::from_lows(lows),
-    })
-  }
-  let shards : Array[RoaringBitmap] = []
-  for blocks in grouped {
-    shards.push({ blocks, })
-  }
-  Ok({ shards, })
-}

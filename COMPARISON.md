@@ -1,6 +1,8 @@
 # MoonBit Roaring 对照实验
 
-日期：2026-11-16。对照对象为项目依赖 `xcc-ordinary/moonbit-roaring@0.1.0`，其仓库为 <https://github.com/xcc-ordinary/moonbit-roaring>，Apache-2.0。本项目同时使用该依赖解码 portable 格式，因此不能把解码器当作独立实现的增量。
+以下数据对应 2026-11-16 的历史版本。当前解码器已独立实现，旧版对照代码存放在 `comparison_bench.mbt.txt`，不参与主库构建。复现实验请检出历史提交 `36895c8`。
+
+对照对象为项目依赖 `xcc-ordinary/moonbit-roaring@0.1.0`，其仓库为 <https://github.com/xcc-ordinary/moonbit-roaring>，Apache-2.0。本项目同时使用该依赖解码 portable 格式，因此不能把解码器当作独立实现的增量。
 
 ## 功能对照
 

@@ -8,10 +8,15 @@ MoonBit Roaring 是用 MoonBit 编写的压缩整数集合库。它按高 16 位
 
 ## 安装与使用
 
-在 MoonBit 项目中添加已发布的库：
+[rc1 复验记录](RC1-VERIFICATION.md)
+
+修复版本安装命令为 `moon add cauchyQ/moonbit-roaring@0.3.1`。旧版 0.3.0 在 MoonBit 1.0.0-rc1 下有已知的构建问题。验证修复时请使用本仓库源码，在根目录执行以下命令。需要 Python 3、Node.js 和 C 工具链。
 
 ```sh
-moon add cauchyQ/moonbit-roaring@0.3.0
+moon check --target all --deny-warn
+moon build --target all --deny-warn
+moon test --target all --deny-warn
+python verify_consumer.py
 ```
 
 在 `moon.pkg` 中导入 `"cauchyQ/moonbit-roaring" @roaring`：
@@ -69,17 +74,17 @@ moon run cmd/scenarios
 
 `journal_regression_test.mbt` 覆盖输入与输出数组隔离、分支和拆分隔离、失败位置、
 非法批次、无效前缀、历史统计和编码往返。全部测试在普通及 Release 模式下运行。
-CI 固定编译器 `v0.10.19+bee578715`。
+CI 使用 MoonBit 1.0.0-rc1，检查 Wasm、Wasm-GC、JS 和 Native。执行 `python verify_consumer.py` 可在临时工作区创建独立消费模块，直接引用本地源码并在四个目标运行高位整数往返示例。Native 需要可用的 C 工具链。
 
 测试包括边界检查和确定性的 64 组性质用例，覆盖交换律、幂等性、抵消及编码往返。`roaring_bench.mbt` 提供可复现的稠密块基准；结果反映本机和工具链，不能视作跨机器性能承诺。
 
 ## 互操作与项目来源
 
-原有 `RoaringBitmap` 的 portable 适配器使用 [`xcc-ordinary/moonbit-roaring` 0.1.0](https://github.com/xcc-ordinary/moonbit-roaring)（Apache-2.0）。该适配器只接受非负 `Int` 范围，转换时会展开元素；`portable_test.mbt` 包含由 CRoaring 的 Python 绑定生成的固定样本。
+当前源码的两个接口共用 MoonBit portable 编解码器，不依赖第三方 Roaring 包。解码检查容器顺序、偏移、基数、截断和尾随数据。Int32 接口拒绝超出有符号范围的成员或基数。执行 `python verify_croaring.py` 可使用 pyroaring 1.2.0 双向复核。
 
 安装 `pyroaring==1.2.0` 后运行 `python verify_croaring.py`，可用 CRoaring 读取 MoonBit 输出；反向测试使用 CRoaring 生成的样本。
 
-`UInt32Bitmap` 提供无符号接口，使用四个分区和 UInt64 基数；支持半开 UInt64 区间，终点可为 `2^32`。portable 编码按容器处理，转换缓冲区最多容纳一个 65,536 元素的容器；已有 1,000,001 个元素的往返测试。完整 `2^32` 集合尚未完成压力测试，无符号接口尚未提供日志功能。
+`UInt32Bitmap` 提供无符号接口，使用四个分区和 UInt64 基数；支持半开 UInt64 区间，终点可为 `2^32`。portable 编码按容器处理，转换缓冲区最多容纳一个 65,536 元素的容器；已有 1,000,001 个元素的往返测试。`portable_wbtest.mbt` 通过 65,536 个 Run 容器验证了 `2^32` 个值的压缩解码、基数及逐字节重编码，未测试逐个插入全部值，无符号接口尚未提供日志功能。
 
 `UInt32Snapshot` 使用数据集名称、版本和 SHA-256 内容摘要校验补丁。`UInt32SnapshotPatch::serialize` 输出版本化的 `URP1` 格式，包含新增和删除位图；`decode_uint32_patch` 验证帧结构和数据集。格式说明见 [PATCH_FORMAT.md](PATCH_FORMAT.md)。
 

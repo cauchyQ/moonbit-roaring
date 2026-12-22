@@ -1,5 +1,4 @@
 import {
   "moonbitlang/core/bench",
   "moonbitlang/core/buffer",
-  "xcc-ordinary/moonbit-roaring" @portable,
 }
