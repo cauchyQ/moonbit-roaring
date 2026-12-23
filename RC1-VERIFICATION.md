@@ -14,3 +14,9 @@ python3 verify_consumer.py
 在 Windows 上使用相同版本的编译器及 pyroaring 1.2.0 运行 `python verify_croaring.py`。CRoaring 生成的空集、高位、Run、Bitmap 和随机样本通过导入验证。反向导出的 27 字节样本由 CRoaring 解码，完整集合与预期的 10,002 个值相同。
 
 另用手工构造的全域 Run 数据验证无符号基数 4,294,967,296、最大值、紧凑编码字节一致性和有符号接口的越界拒绝。该测试不测量峰值内存或逐点插入性能。
+
+## 2026-12-23 · Mooncakes 0.3.1 消费端复验
+
+在 WSL Ubuntu 下使用 MoonBit v1.0.0-rc1+3c0520448 和 GCC。将此前通过 moon add 从 Mooncakes 下载的 0.3.1 包复制到 Linux 工作目录，执行 `moon check --target all --deny-warn` 和 `moon build --target all --deny-warn`，两项均通过。
+
+将 verify_consumer.py 的临时工作区依赖指向上述包副本，再运行 `python3 verify_consumer.py`。Wasm、Wasm-GC、JS 和 Native 四个目标均输出 `consumer OK`。这次复验覆盖已发布包的构建和消费示例，依赖解析使用本地副本。
