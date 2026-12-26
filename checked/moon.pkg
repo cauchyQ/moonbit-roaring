@@ -1,0 +1,4 @@
+import {
+  "cauchyQ/moonbit-roaring" @local,
+  "xcc-ordinary/moonbit-roaring" @reference,
+}

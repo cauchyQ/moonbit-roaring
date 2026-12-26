@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "cauchyQ/moonbit-roaring/checked"
+
+import {
+  "cauchyQ/moonbit-roaring",
+}
+
+// Values
+pub fn decode(Bytes) -> Result[@moonbit-roaring.UInt32Bitmap, String]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

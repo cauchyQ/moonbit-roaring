@@ -4,6 +4,8 @@ MoonBit Roaring 是用 MoonBit 编写的压缩整数集合库。它按高 16 位
 
 ## 项目用途
 
+可选的 `cauchyQ/moonbit-roaring/checked` 包提供 `decode`。它先用本库解析 portable 记录，再调用 [xcc-ordinary/moonbit-roaring 0.1.0](https://github.com/xcc-ordinary/moonbit-roaring)（Apache-2.0）独立解码并逐项核对。为限制逐项核对开销，该入口最多检查一百万个成员。根包的 `decode_portable_uint32` 仍独立解析压缩容器，保留完整 UInt32 范围。
+
 这些场景经常需要对整数 ID 求交、并、差以及进行排序位置查询。Roaring 按分块选择存储形式，以适应不同的数据分布。
 
 ## 安装与使用
